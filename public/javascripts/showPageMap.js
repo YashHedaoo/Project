@@ -1,21 +1,14 @@
-mapboxgl.accessToken = mapToken;
-const map = new mapboxgl.Map({
+const map = new maplibregl.Map({
     container: 'map',
-    style: 'mapbox://styles/mapbox/light-v10', // stylesheet location
-    center: campground.geometry.coordinates, // starting position [lng, lat]
-    zoom: 10 // starting zoom
+    style: `https://api.maptiler.com/maps/streets/style.json?key=${mapToken}`,
+    center: campground.geometry.coordinates,
+    zoom: 10
 });
-
-map.addControl(new mapboxgl.NavigationControl());
-
-
-new mapboxgl.Marker()
+map.addControl(new maplibregl.NavigationControl());
+new maplibregl.Marker()
     .setLngLat(campground.geometry.coordinates)
     .setPopup(
-        new mapboxgl.Popup({ offset: 25 })
-            .setHTML(
-                `<h3>${campground.title}</h3><p>${campground.location}</p>`
-            )
+        new maplibregl.Popup({ offset: 25 })
+            .setHTML(`<h3>${campground.title}</h3><p>${campground.location}</p>`)
     )
-    .addTo(map)
-
+    .addTo(map);

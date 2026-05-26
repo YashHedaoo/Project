@@ -1,7 +1,5 @@
 const Campground = require('../models/campground');
-const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
-const mapBoxToken = process.env.MAPBOX_TOKEN;
-const geocoder = mbxGeocoding({ accessToken: mapBoxToken });
+const fetch = require('node-fetch');
 const { cloudinary } = require("../cloudinary");
 const ExpressError = require('../utils/ExpressError');
 
@@ -16,16 +14,14 @@ module.exports.renderNewForm = (req, res) => {
 }
 
 module.exports.createCampground = async (req, res, next) => {
-    const geoData = await geocoder.forwardGeocode({
-        query: req.body.campground.location,
-        limit: 1
-    }).send()
-    if (!geoData) {
-        throw new ExpressError("Not found any location match your input, retry!", 422 )
-    }
-
-    const campground = new Campground(req.body.campground);
-    campground.geometry = geoData.body.features[0].geometry;
+    const query = encodeURIComponent(req.body.campground.location);
+const geoRes = await fetch(`https://api.maptiler.com/geocoding/${query}.json?key=${process.env.MAPTILER_KEY}`);
+const geoData = await geoRes.json();
+if (!geoData.features || geoData.features.length === 0) {
+    throw new ExpressError("Not found any location match your input, retry!", 422)
+}
+const campground = new Campground(req.body.campground);
+campground.geometry = geoData.features[0].geometry;
     campground.images = req.files.map(f => ({ url: f.path, filename: f.filename })); // req.files is created for us by multer
     campground.author = req.user._id;
     await campground.save();
